@@ -6,6 +6,7 @@ import DashboardView from "@/components/dashboard-view";
 import { BarLoader } from "react-spinners";
 import { JsonValue } from "@prisma/client/runtime/library";
 import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/router";
 
 interface IndustryInsight {
     id: string;
@@ -24,7 +25,7 @@ interface IndustryInsight {
 export default function DashboardData() {
     const [insights, setInsights] = useState<IndustryInsight | null>(null);
     const [loading, setLoading] = useState(true);
-    const searchParams = useSearchParams(); 
+    const router = useRouter();
 
     const fetchData = async () => {
         console.log("HELLO")
@@ -40,8 +41,20 @@ export default function DashboardData() {
     };
 
     useEffect(() => {
-        fetchData(); // Re-fetches when filters change
-    }, [searchParams]);
+        // Run when component mounts (first time)
+        fetchData();
+
+        // Run on route changes
+        const handleRouteChange = () => {
+            fetchData();
+        };
+
+        router.events?.on("routeChangeComplete", handleRouteChange);
+
+        return () => {
+            router.events?.off("routeChangeComplete", handleRouteChange);
+        };
+    }, []);
 
     if (loading) {
         return <BarLoader className="mt-4" width={"100%"} color="gray" />;
