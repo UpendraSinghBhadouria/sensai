@@ -5,7 +5,7 @@ import { getIndustryInsights } from "@/actions/dashboard";
 import DashboardView from "@/components/dashboard-view";
 import { BarLoader } from "react-spinners";
 import { JsonValue } from "@prisma/client/runtime/library";
-import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 interface IndustryInsight {
     id: string;
@@ -24,7 +24,7 @@ interface IndustryInsight {
 export default function DashboardData() {
     const [insights, setInsights] = useState<IndustryInsight | null>(null);
     const [loading, setLoading] = useState(true);
-    const searchParams = useSearchParams();
+    const router = useRouter();
 
     const fetchData = async () => {
         console.log("HELLO")
@@ -40,8 +40,9 @@ export default function DashboardData() {
     };
 
     useEffect(() => {
-        fetchData(); // Re-fetches when filters change
-    }, [searchParams]);
+        fetchData(); // ✅ Fetch fresh data on mount
+        router.refresh(); // ✅ Ensures Next.js does not cache stale data
+    }, []); // ✅ Runs only when visiting the page
 
     if (loading) {
         return <BarLoader className="mt-4" width={"100%"} color="gray" />;
