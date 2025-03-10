@@ -5,7 +5,6 @@ import { getIndustryInsights } from "@/actions/dashboard";
 import DashboardView from "@/components/dashboard-view";
 import { BarLoader } from "react-spinners";
 import { JsonValue } from "@prisma/client/runtime/library";
-import { usePathname } from "next/navigation";
 
 interface IndustryInsight {
     id: string;
@@ -24,12 +23,11 @@ interface IndustryInsight {
 export default function DashboardData() {
     const [insights, setInsights] = useState<IndustryInsight | null>(null);
     const [loading, setLoading] = useState(true);
-    const pathname = usePathname(); // Get current route
 
     const fetchData = async () => {
+        console.log("CALLED")
         setLoading(true);
         try {
-            console.log("DASHABOARD PAGE REVISIT")
             const data = await getIndustryInsights();
             setInsights(data);
         } catch (error) {
@@ -40,10 +38,15 @@ export default function DashboardData() {
     };
 
     useEffect(() => {
-        if (pathname === "/dashboard") {
-            fetchData();
-        }
-    }, [pathname]);
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === "visible") {
+                fetchData();
+            }
+        };
+
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+        return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+    }, []);
 
     if (loading) {
         return <BarLoader className="mt-4" width={"100%"} color="gray" />;
