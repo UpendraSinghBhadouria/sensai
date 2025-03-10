@@ -1,11 +1,11 @@
 import React from 'react'
 
-const Page = () => {
+const EditCoverLetterPage = () => {
   return (
     <div>
-      
+      EditCoverLetterPage
     </div>
   )
 }
 
-export default Page
+export default EditCoverLetterPage
