@@ -1,5 +1,6 @@
 import { getIndustryInsights } from "@/actions/dashboard";
 import { getUserOnboardingStatus } from "@/actions/user";
+import DashboardData from "@/components/dashboard-data";
 import DashboardView from "@/components/dashboard-view";
 import { redirect } from "next/navigation";
 
@@ -12,11 +13,9 @@ export default async function DashboardPage() {
     redirect("/onboarding");
   }
 
-  const insights = await getIndustryInsights();
-  
   return (
     <div className="container mx-auto">
-      <DashboardView insights={insights} />
+      <DashboardData />
     </div>
   );
 }
