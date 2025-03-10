@@ -5,6 +5,7 @@ import { getIndustryInsights } from "@/actions/dashboard";
 import DashboardView from "@/components/dashboard-view";
 import { BarLoader } from "react-spinners";
 import { JsonValue } from "@prisma/client/runtime/library";
+import { useSearchParams } from "next/navigation";
 
 interface IndustryInsight {
     id: string;
@@ -23,9 +24,10 @@ interface IndustryInsight {
 export default function DashboardData() {
     const [insights, setInsights] = useState<IndustryInsight | null>(null);
     const [loading, setLoading] = useState(true);
+    const searchParams = useSearchParams(); 
 
     const fetchData = async () => {
-        console.log("CALLED")
+        console.log("HELLO")
         setLoading(true);
         try {
             const data = await getIndustryInsights();
@@ -38,15 +40,8 @@ export default function DashboardData() {
     };
 
     useEffect(() => {
-        const handleVisibilityChange = () => {
-            if (document.visibilityState === "visible") {
-                fetchData();
-            }
-        };
-
-        document.addEventListener("visibilitychange", handleVisibilityChange);
-        return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
-    }, []);
+        fetchData(); // Re-fetches when filters change
+    }, [searchParams]);
 
     if (loading) {
         return <BarLoader className="mt-4" width={"100%"} color="gray" />;
