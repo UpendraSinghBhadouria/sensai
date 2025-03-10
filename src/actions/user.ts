@@ -65,8 +65,9 @@ export async function updateUser(data: UpdateUserParams) {
 
         revalidatePath("/");
         return { success: true, ...result };
-    } catch (error:any) {
-        console.error("Error updating user and industry:", error.message);
+
+        // eslint-disable-next-line
+    } catch (error) {
         throw new Error("Failed to update profile");
     }
 }

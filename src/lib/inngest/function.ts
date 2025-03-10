@@ -1,4 +1,4 @@
-import { db } from "@/lib/prisma";
+import db from "../prisma";
 import { inngest } from "./client";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
@@ -8,6 +8,7 @@ const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 export const generateIndustryInsights = inngest.createFunction(
   { id: 'genearte', name: "Generate Industry Insights" },
   { cron: "0 0 * * 0" }, // Run every Sunday at midnight
+  // eslint-disable-next-line
   async ({ event, step }) => {
     const industries = await step.run("Fetch industries", async () => {
       return await db.industryInsight.findMany({

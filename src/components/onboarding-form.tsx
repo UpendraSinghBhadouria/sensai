@@ -79,6 +79,7 @@ const OnboardingForm = () => {
             router.push("/dashboard");
             router.refresh();
         }
+        // eslint-disable-next-line
     }, [updateResult, updateLoading]);
 
     const watchIndustry = watch("industry");

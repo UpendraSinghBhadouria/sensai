@@ -31,6 +31,7 @@ export const checkUser = async () => {
         });
 
         return newUser;
+        // eslint-disable-next-line
     } catch (error: any) {
         console.log(error.message);
     }

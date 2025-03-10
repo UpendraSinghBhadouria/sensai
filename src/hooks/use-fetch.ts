@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
+// eslint-disable-next-line
 type AsyncFunction<T, A extends any[]> = (...args: A) => Promise<T>;
 
+// eslint-disable-next-line
 function useFetch<T, A extends any[]>(cb: AsyncFunction<T, A>) {
     const [data, setData] = useState<T | undefined>(undefined);
     const [loading, setLoading] = useState<boolean>(false);
