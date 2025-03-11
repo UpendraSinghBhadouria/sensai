@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 
 // eslint-disable-next-line
@@ -6,56 +6,57 @@ type AsyncFunction<T, A extends any[]> = (...args: A) => Promise<T>;
 
 // eslint-disable-next-line
 function useFetch<T, A extends any[]>(cb: AsyncFunction<T, A>, maxRetries = 3, retryDelay = 3000) {
-    const [data, setData] = useState<T | undefined>(undefined);
+    const [data, setData] = useState<T | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<Error | null>(null);
 
-    const isMounted = useRef(true);
+    const isMounted = useRef(false);
 
     useEffect(() => {
         isMounted.current = true;
         return () => {
-            isMounted.current = false; // Prevents state updates if component unmounts
+            isMounted.current = false; // Cleanup on unmount
         };
     }, []);
 
-    const fn = async (...args: A) => {
+    const fn = useCallback(async (...args: A) => {
+        if (!isMounted.current) return;
+
         setLoading(true);
         setError(null);
 
         for (let attempt = 1; attempt <= maxRetries; attempt++) {
             try {
                 const response = await cb(...args);
-
-                if (isMounted.current) {
-                    setData(response);
-                    return; // ✅ Successful request, exit retry loop
-                }
-
-                // eslint-disable-next-line
-            } catch (error: any) {
                 if (!isMounted.current) return;
 
-                if (error instanceof Error && error.message.includes("404")) {
-                    console.warn(`Attempt ${attempt}: API returned 404. Retrying in ${retryDelay}ms...`);
-                    if (attempt < maxRetries) {
-                        await new Promise((resolve) => setTimeout(resolve, retryDelay));
-                        continue; // Retry again
-                    }
+                setData(response);
+                setLoading(false);
+                return; // ✅ Exit loop on success
+
+            } catch (error: unknown) {
+                if (!isMounted.current) return;
+
+                const err = error instanceof Error ? error : new Error("An unknown error occurred");
+
+                // Retry only on specific errors (customizable)
+                const retryableErrors = ["404", "500", "429"];
+                const shouldRetry = retryableErrors.some(code => err.message.includes(code));
+
+                if (shouldRetry && attempt < maxRetries) {
+                    console.warn(`Attempt ${attempt}: ${err.message}. Retrying in ${retryDelay}ms...`);
+                    await new Promise(res => setTimeout(res, retryDelay));
+                    continue;
                 }
 
-                // If all retries fail or if it's not a 404 error, set error state
-                const errorMessage = error instanceof Error ? error.message : "An unknown error occurred";
-                setError(error instanceof Error ? error : new Error(errorMessage));
-                toast.error(errorMessage);
+                setError(err);
+                toast.error(err.message);
                 break;
             }
         }
 
-        if (isMounted.current) {
-            setLoading(false);
-        }
-    };
+        if (isMounted.current) setLoading(false);
+    }, [cb, maxRetries, retryDelay]);
 
     return { data, loading, error, fn, setData };
 }
