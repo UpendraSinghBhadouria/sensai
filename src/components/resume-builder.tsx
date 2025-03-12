@@ -21,7 +21,7 @@ import { saveResume } from "@/actions/resume";
 import { EntryForm } from "./entry-form";
 import useFetch from "@/hooks/use-fetch";
 import { useUser } from "@clerk/nextjs";
-// @ts-ignore
+// @ts-expect-error html2pdf.js does not support TypeScript types properly
 import html2pdf from "html2pdf.js/dist/html2pdf.min.js";
 import { resumeSchema } from "@/lib/schema";
 import { z } from "zod";
