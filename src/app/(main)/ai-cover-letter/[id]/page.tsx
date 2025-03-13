@@ -4,7 +4,11 @@ import { Button } from "@/components/ui/button";
 import { getCoverLetter } from "@/actions/cover-letter";
 import CoverLetterPreview from "@/components/cover-letter-preview";
 
-export default async function EditCoverLetterPage({ params }: { params: { id: string } }) {
+interface PageProps {
+  params: { id: string };
+}
+
+export default async function EditCoverLetterPage({ params }: PageProps) {
   const { id } = params;
   const coverLetter = await getCoverLetter(id);
 
