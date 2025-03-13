@@ -146,7 +146,7 @@ export default function ResumeBuilder({ initialContent }: ResumeBuilderProps) {
                 .replace(/\n\s*\n/g, "\n\n") // Normalize multiple newlines to double newlines
                 .trim();
 
-            await saveResumeFn(previewContent);
+            await saveResumeFn(formattedContent);
         } catch (error) {
             console.error("Save error:", error);
         }
