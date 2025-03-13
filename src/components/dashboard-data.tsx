@@ -27,7 +27,6 @@ export default function DashboardData() {
     const router = useRouter();
 
     const fetchData = async () => {
-        console.log("HELLO")
         setLoading(true);
         try {
             const data = await getIndustryInsights();

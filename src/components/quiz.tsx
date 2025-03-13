@@ -116,8 +116,6 @@ export default function Quiz() {
         }
     };
 
-    console.log(quizData, generatingQuiz)
-
     if (generatingQuiz) {
         return <BarLoader className="mt-4" width={"100%"} color="gray" />;
     }

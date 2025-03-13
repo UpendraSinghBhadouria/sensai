@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { getCoverLetter } from "@/actions/cover-letter";
 import CoverLetterPreview from "@/components/cover-letter-preview";
 
-export default async function EditCoverLetterPage({ params }: { params: { id: string }; }) {
-  const { id } = await params;
+// eslint-disable-next-line
+export default async function EditCoverLetterPage({ params }: any) {
+  const { id } = params;
   const coverLetter = await getCoverLetter(id);
 
   return (

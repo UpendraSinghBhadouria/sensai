@@ -54,7 +54,6 @@ export async function generateQuiz() {
         const text = response.text();
         const cleanedText = text.replace(/```(?:json)?\n?/g, "").trim();
         const quiz = JSON.parse(cleanedText);
-        console.log(quiz)
         return quiz.questions;
     } catch (error) {
         console.error("Error generating quiz:", error);
@@ -108,7 +107,6 @@ export async function saveQuizResult(questions: Questions[], answers: (string | 
             const tipResult = await model.generateContent(improvementPrompt);
 
             improvementTip = tipResult.response.text().trim();
-            console.log(improvementTip);
         } catch (error) {
             console.error("Error generating improvement tip:", error);
             // Continue without improvement tip if generation fails
